@@ -1,19 +1,22 @@
 {
   "manifest_version": 3,
-  "name": "T+Click Scroll Up",
-  "version": "1.0.0",
-  "description": "Chrome에서 T를 누른 채 마우스 좌클릭하면 스크롤 업 10회 효과를 즉시 적용합니다.",
+  "name": "T+Click Ctrl Scroll Up",
+  "version": "1.1.0",
+  "description": "Chrome에서 T를 누른 채 마우스 좌클릭하면 Ctrl+스크롤 업 10회(확대 10단계) 효과를 즉시 적용합니다.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
       "js": ["content.js"],
       "run_at": "document_start",
-      "all_frames": true
+      "all_frames": false
     }
   ]
 }
