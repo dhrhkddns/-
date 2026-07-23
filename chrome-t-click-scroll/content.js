@@ -1,8 +1,4 @@
 (() => {
-  const SCROLL_STEPS = 10;
-  // Chrome 기본 휠 한 칸에 가까운 픽셀 양
-  const PIXELS_PER_STEP = 100;
-
   let tHeld = false;
   let suppressClick = false;
 
@@ -14,25 +10,16 @@
     return Boolean(el.closest("[contenteditable='true']"));
   }
 
-  function findScrollTarget(start) {
-    let node = start instanceof Element ? start : null;
-    while (node && node !== document.documentElement) {
-      if (node instanceof HTMLElement) {
-        const style = window.getComputedStyle(node);
-        const overflowY = style.overflowY;
-        const canScroll =
-          (overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") &&
-          node.scrollHeight > node.clientHeight + 1;
-        if (canScroll) return node;
-      }
-      node = node.parentElement;
+  function applyCtrlScrollUpTen() {
+    // Chrome에서 Ctrl+휠 업 = 페이지 확대. 휠 이벤트는 합성으로는 확대가
+    // 적용되지 않으므로 확장 API로 동일 단계 확대를 적용한다.
+    try {
+      chrome.runtime.sendMessage({ type: "CTRL_SCROLL_UP_10" }, () => {
+        void chrome.runtime.lastError;
+      });
+    } catch (_) {
+      // ignore
     }
-    return document.scrollingElement || document.documentElement;
-  }
-
-  function scrollUpTen(target) {
-    const distance = PIXELS_PER_STEP * SCROLL_STEPS;
-    target.scrollBy({ top: -distance, left: 0, behavior: "auto" });
   }
 
   window.addEventListener(
@@ -72,9 +59,7 @@
       e.preventDefault();
       e.stopPropagation();
       suppressClick = true;
-
-      const target = findScrollTarget(e.target);
-      scrollUpTen(target);
+      applyCtrlScrollUpTen();
     },
     true
   );
